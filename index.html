@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ComplianceIQ Dashboard</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:#F5F6FA;color:#1A1A2E;min-height:100vh}
+.app{display:flex;min-height:100vh}
+
+.sidebar{width:236px;background:#1A1A2E;display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;z-index:20}
+.sb-logo{padding:20px 20px 16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid rgba(255,255,255,0.08)}
+.sb-logo-mark{width:36px;height:36px;background:linear-gradient(135deg,#6C63FF,#FF6B9D);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sb-logo-mark svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round}
+.sb-logo-text{color:#fff;font-size:15px;font-weight:700;letter-spacing:-.3px}
+.sb-logo-sub{color:rgba(255,255,255,.4);font-size:10px;letter-spacing:.04em}
+
+.sb-workspace{margin:14px 12px 0;background:rgba(255,255,255,.06);border-radius:10px;padding:10px 12px;display:flex;align-items:center;gap:9px;cursor:pointer}
+.sb-ws-avatar{width:26px;height:26px;background:#6C63FF;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff}
+.sb-ws-name{color:#fff;font-size:12px;font-weight:500;flex:1}
+.sb-ws-arrow{color:rgba(255,255,255,.3);font-size:10px}
+
+.sb-nav{flex:1;padding:10px 0;overflow-y:auto}
+.sb-section{padding:14px 20px 4px;font-size:9px;color:rgba(255,255,255,.3);letter-spacing:.1em;text-transform:uppercase;font-weight:600}
+.sb-item{display:flex;align-items:center;gap:9px;padding:9px 14px 9px 20px;cursor:pointer;font-size:13px;color:rgba(255,255,255,.55);transition:all .12s;margin:1px 8px 1px 0;border-radius:0 8px 8px 0}
+.sb-item:hover{background:rgba(255,255,255,.07);color:#fff}
+.sb-item.active{background:linear-gradient(90deg,rgba(108,99,255,.35),rgba(108,99,255,.1));color:#fff;border-left:3px solid #6C63FF}
+.sb-item.active svg{color:#A09CFF}
+.sb-item svg{width:15px;height:15px;flex-shrink:0;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.8}
+.sb-badge{margin-left:auto;font-size:10px;font-weight:700;padding:2px 7px;border-radius:20px;background:#FF4D6A;color:#fff}
+.sb-badge-warn{background:#FF9500}
+.sb-footer{padding:14px 16px;border-top:1px solid rgba(255,255,255,.07)}
+.sb-user{display:flex;align-items:center;gap:9px}
+.sb-avatar{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#FF6B9D,#6C63FF);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff}
+.sb-user-name{color:#fff;font-size:12px;font-weight:500}
+.sb-user-role{color:rgba(255,255,255,.35);font-size:10px}
+.sb-status{margin-left:auto;width:7px;height:7px;border-radius:50%;background:#00D68F}
+
+.main{margin-left:236px;flex:1;display:flex;flex-direction:column}
+.topbar{background:#fff;border-bottom:1.5px solid #EAEBF0;display:flex;align-items:center;padding:0 28px;gap:14px;height:60px;position:sticky;top:0;z-index:10}
+.tb-title{font-size:18px;font-weight:700;color:#1A1A2E;letter-spacing:-.4px;flex:1}
+.tb-search{
+  display:flex;
+  align-items:center;
+  gap:7px;
+  background:#F5F6FA;
+  border:1.5px solid #EAEBF0;
+  border-radius:8px;
+  padding:7px 12px;
+  min-width:250px;
+  width:280px;
+}
+.tb-search svg{width:14px;height:14px;stroke:#8B8FA8;fill:none;stroke-width:2;stroke-linecap:round}
+.tb-search input{
+  border:none;
+  outline:none;
+  background:transparent;
+  font-size:13px;
+  color:#1A1A2E;
+  width:100%;
+  font-family:inherit;
+}
+.tb-search input::placeholder{color:#8B8FA8}
+.tb-chip{display:flex;align-items:center;gap:5px;font-size:12px;padding:5px 11px;background:#E8F5E9;border-radius:20px;color:#2E7D32;font-weight:500}
+.tb-dot{width:6px;height:6px;border-radius:50%;background:#00C853;animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.tbtn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;font-size:13px;font-weight:600;border-radius:8px;cursor:pointer;border:none;transition:all .12s}
+.tbtn-ghost{background:#F5F6FA;color:#1A1A2E;border:1.5px solid #EAEBF0}
+.tbtn-ghost:hover{background:#EAEBF0}
+.tbtn-purple{background:#6C63FF;color:#fff}
+.tbtn-purple:hover{background:#5A52E0}
+.tbtn svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2.5;stroke-linecap:round}
+
+.content{padding:24px 28px;flex:1}
+
+.banner{border-radius:14px;padding:20px 24px;margin-bottom:22px;display:flex;align-items:center;gap:16px;background:#6C63FF;color:#fff}
+.banner-icon{width:44px;height:44px;background:rgba(255,255,255,.15);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.banner-icon svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round}
+.banner-title{font-size:15px;font-weight:700}
+.banner-sub{font-size:12px;opacity:.8;margin-top:2px}
+.banner-action{margin-left:auto;background:#fff;color:#6C63FF;font-size:12px;font-weight:700;padding:8px 16px;border-radius:8px;cursor:pointer;border:none;white-space:nowrap}
+
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
+.kpi{border-radius:14px;padding:18px 20px;position:relative;overflow:hidden;border:2px solid transparent}
+.kpi-k1{background:#EEF0FF;border-color:#D4D0FF}
+.kpi-k2{background:#FFF0F3;border-color:#FFD6DE}
+.kpi-k3{background:#FFF8E6;border-color:#FFE4A0}
+.kpi-k4{background:#E8FAF2;border-color:#A8EDD1}
+.kpi-icon{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;margin-bottom:10px}
+.kpi-icon svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+.ki1 .kpi-icon{background:#6C63FF;color:#fff}
+.ki2 .kpi-icon{background:#FF4D6A;color:#fff}
+.ki3 .kpi-icon{background:#FF9500;color:#fff}
+.ki4 .kpi-icon{background:#00C853;color:#fff}
+.kpi-val{font-size:30px;font-weight:800;line-height:1;letter-spacing:-1px}
+.ki1 .kpi-val{color:#4B44CC}
+.ki2 .kpi-val{color:#CC1A35}
+.ki3 .kpi-val{color:#CC6A00}
+.ki4 .kpi-val{color:#007A32}
+.kpi-lbl{font-size:12px;color:#6B7080;margin-top:5px;font-weight:500}
+.kpi-trend{font-size:11px;font-weight:700;margin-top:6px;display:inline-flex;align-items:center;gap:3px;padding:3px 8px;border-radius:20px}
+.t-up{background:#FFE8EC;color:#CC1A35}
+.t-dn{background:#E0FFF0;color:#007A32}
+.kpi-stripe{position:absolute;bottom:0;left:0;right:0;height:4px;border-radius:0 0 12px 12px}
+.ks1{background:#6C63FF} .ks2{background:#FF4D6A} .ks3{background:#FF9500} .ks4{background:#00C853}
+
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:18px}
+.grid-21{display:grid;grid-template-columns:1.7fr 1fr;gap:16px;margin-bottom:18px}
+
+.card{background:#fff;border-radius:14px;border:1.5px solid #EAEBF0;overflow:hidden}
+.card-hd{display:flex;align-items:center;gap:10px;padding:15px 20px;border-bottom:1.5px solid #F0F1F6}
+.card-hd-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.card-hd-title{font-size:14px;font-weight:700;color:#1A1A2E;flex:1}
+.card-action{font-size:12px;color:#6C63FF;cursor:pointer;font-weight:600}
+.card-bd{padding:18px 20px}
+
+.vtable{width:100%;border-collapse:collapse;font-size:13px}
+.vtable th{font-size:11px;font-weight:700;color:#8B8FA8;text-align:left;padding:8px 12px;background:#F8F9FC;text-transform:uppercase;letter-spacing:.05em}
+.vtable td{padding:11px 12px;border-bottom:1.5px solid #F0F1F6;color:#1A1A2E;vertical-align:top}
+.vtable tr:last-child td{border-bottom:none}
+.vtable tr:hover td{background:#FAFBFF}
+.vtable .td-name{font-weight:600;font-size:13px}
+.vtable .td-sub{font-size:11px;color:#8B8FA8;margin-top:2px}
+
+.pill{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:3px 9px;border-radius:20px;white-space:nowrap}
+.pill-red{background:#FFE8EC;color:#CC1A35}
+.pill-orange{background:#FFF3E0;color:#CC6A00}
+.pill-blue{background:#EEF0FF;color:#4B44CC}
+.pill-green{background:#E0FFF0;color:#007A32}
+.pill-purple{background:#F0EEFF;color:#5A52E0}
+.pill-gray{background:#F0F1F6;color:#4A5068}
+.pill-dot{width:5px;height:5px;border-radius:50%;background:currentColor;flex-shrink:0}
+
+.score-wrap{display:flex;align-items:center;gap:18px;padding:4px 0}
+.donut-wrap{position:relative;width:96px;height:96px;flex-shrink:0}
+.donut-wrap svg{transform:rotate(-90deg)}
+.donut-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.donut-val{font-size:22px;font-weight:800;color:#1A1A2E}
+.donut-lbl{font-size:10px;color:#8B8FA8}
+.score-bars{flex:1}
+.sb-row{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.sb-name{font-size:11px;color:#6B7080;width:78px;font-weight:500}
+.sb-track{flex:1;height:6px;background:#F0F1F6;border-radius:4px;overflow:hidden}
+.sb-fill{height:100%;border-radius:4px}
+.sb-num{font-size:11px;font-weight:700;min-width:24px;text-align:right}
+
+.reg-row{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-bottom:1.5px solid #F0F1F6}
+.reg-row:last-child{border-bottom:none}
+.reg-flag{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;flex-shrink:0;color:#fff}
+.reg-name{font-size:13px;font-weight:700;color:#1A1A2E}
+.reg-desc{font-size:11px;color:#8B8FA8;margin-top:2px}
+.reg-meta{display:flex;align-items:center;gap:6px;margin-top:5px}
+
+.act-item{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1.5px solid #F0F1F6}
+.act-item:last-child{border-bottom:none}
+.act-ic{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.act-ic svg{width:14px;height:14px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round}
+.act-txt{font-size:13px;color:#1A1A2E;font-weight:500}
+.act-meta{font-size:11px;color:#8B8FA8;margin-top:2px}
+
+.bars-wrap{display:flex;align-items:flex-end;gap:6px;height:90px;padding:8px 0 0}
+.bar-col{display:flex;flex-direction:column;align-items:center;gap:4px;flex:1}
+.bar-rect{width:100%;border-radius:4px 4px 0 0;min-height:5px}
+.bar-xl{font-size:10px;color:#8B8FA8;font-weight:500}
+
+.jur-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.jur-card{border-radius:12px;padding:13px 14px;border:1.5px solid #EAEBF0;cursor:pointer;transition:all .12s;background:#fff}
+.jur-card:hover{border-color:#A09CFF;background:#FAFAFF}
+.jur-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.jur-name{font-size:12px;font-weight:700;color:#1A1A2E}
+.jur-bar-track{height:5px;background:#F0F1F6;border-radius:3px;overflow:hidden;margin-top:7px}
+.jur-bar-fill{height:100%;border-radius:3px}
+.jur-regs{font-size:10px;color:#8B8FA8;margin-top:5px}
+
+.tab-row{display:flex;gap:4px;margin-bottom:16px}
+.tab{padding:7px 14px;font-size:12px;font-weight:600;border-radius:8px;cursor:pointer;color:#6B7080;border:1.5px solid transparent;transition:all .12s}
+.tab:hover{background:#F5F6FA}
+.tab.active{background:#EEF0FF;color:#4B44CC;border-color:#D4D0FF}
+
+.view{display:none}
+.view.active{display:block}
+
+.no-results{
+  display:none;
+  margin-top:16px;
+  padding:14px;
+  border-radius:10px;
+  background:#FFF3E0;
+  color:#CC6A00;
+  font-size:13px;
+  font-weight:600;
+}
+
+@media (max-width:1100px){
+  .kpi-grid{grid-template-columns:repeat(2,1fr)}
+  .grid-2,.grid-21{grid-template-columns:1fr}
+}
+@media (max-width:900px){
+  .sidebar{position:relative;width:100%;height:auto}
+  .main{margin-left:0}
+  .app{flex-direction:column}
+  .topbar{flex-wrap:wrap;height:auto;padding:14px 20px}
+}
+@media (max-width:600px){
+  .kpi-grid{grid-template-columns:1fr}
+  .jur-grid{grid-template-columns:1fr}
+  .tb-search{width:100%;min-width:100%}
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <aside class="sidebar">
+    <div class="sb-logo">
+      <div class="sb-logo-mark">
+        <svg viewBox="0 0 20 20"><path d="M10 2L3 6v8l7 4 7-4V6L10 2z"/><circle cx="10" cy="10" r="2.5"/></svg>
+      </div>
+      <div>
+        <div class="sb-logo-text">ComplianceIQ</div>
+        <div class="sb-logo-sub">Enterprise Platform</div>
+      </div>
+    </div>
+
+    <div class="sb-workspace">
+      <div class="sb-ws-avatar">GC</div>
+      <div class="sb-ws-name">GlobalCorp Inc.</div>
+      <div class="sb-ws-arrow">▾</div>
+    </div>
+
+    <nav class="sb-nav">
+      <div class="sb-section">Main</div>
+      <div class="sb-item active" onclick="gotoView('dashboard',this)">Dashboard</div>
+      <div class="sb-item" onclick="gotoView('regulations',this)">Regulations <span class="sb-badge sb-badge-warn">7</span></div>
+      <div class="sb-item" onclick="gotoView('violations',this)">Violations <span class="sb-badge">12</span></div>
+      <div class="sb-section">Insights</div>
+      <div class="sb-item" onclick="gotoView('risk',this)">Risk analysis</div>
+      <div class="sb-item" onclick="gotoView('reports',this)">Reports</div>
+      <div class="sb-section">Configure</div>
+      <div class="sb-item" onclick="gotoView('jurisdictions',this)">Jurisdictions</div>
+    </nav>
+
+    <div class="sb-footer">
+      <div class="sb-user">
+        <div class="sb-avatar">AJ</div>
+        <div>
+          <div class="sb-user-name">Harini</div>
+          <div class="sb-user-role">Chief Compliance Officer</div>
+        </div>
+        <div class="sb-status"></div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div class="tb-title" id="pg-title">Compliance overview</div>
+
+      <div class="tb-search">
+        <svg viewBox="0 0 14 14">
+          <circle cx="6" cy="6" r="4"/>
+          <path d="M9.5 9.5L13 13"/>
+        </svg>
+        <input type="text" id="searchInput" placeholder="Search regulations, risks…" onkeyup="globalSearch()">
+      </div>
+
+      <div class="tb-chip"><div class="tb-dot"></div> Live monitoring</div>
+
+      <button class="tbtn tbtn-ghost" onclick="doScan()">Run scan</button>
+      <button class="tbtn tbtn-purple" onclick="doReport()">Generate report</button>
+    </div>
+
+    <div class="content">
+
+      <div class="no-results" id="noResults">No matching results found.</div>
+
+      <!-- DASHBOARD -->
+      <div class="view active" id="v-dashboard">
+        <div class="banner">
+          <div class="banner-icon">⚡</div>
+          <div>
+            <div class="banner-title">2 new regulatory changes require your attention</div>
+            <div class="banner-sub">EU AI Act enforcement update · MAS PDPA 2026 amendment — action required before Jun 2026</div>
+          </div>
+          <button class="banner-action" onclick="gotoViewBtn('regulations')">Review now</button>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi kpi-k1 ki1"><div class="kpi-icon">⏱</div><div class="kpi-val">78%</div><div class="kpi-lbl">Overall compliance score</div><div class="kpi-trend t-dn">↑ 3.2% vs last month</div><div class="kpi-stripe ks1"></div></div>
+          <div class="kpi kpi-k2 ki2"><div class="kpi-icon">⚠</div><div class="kpi-val">12</div><div class="kpi-lbl">Active violations</div><div class="kpi-trend t-up">↑ 4 new this week</div><div class="kpi-stripe ks2"></div></div>
+          <div class="kpi kpi-k3 ki3"><div class="kpi-icon">✦</div><div class="kpi-val">7</div><div class="kpi-lbl">Regulatory changes</div><div class="kpi-trend t-up">2 pending review</div><div class="kpi-stripe ks3"></div></div>
+          <div class="kpi kpi-k4 ki4"><div class="kpi-icon">✔</div><div class="kpi-val">18</div><div class="kpi-lbl">Jurisdictions monitored</div><div class="kpi-trend t-dn">Across 6 industries</div><div class="kpi-stripe ks4"></div></div>
+        </div>
+
+        <div class="grid-21">
+          <div class="card">
+            <div class="card-hd">
+              <div class="card-hd-dot" style="background:#FF4D6A"></div>
+              <div class="card-hd-title">Active violations & remediation</div>
+              <div class="tab-row" style="margin-bottom:0">
+                <div class="tab active" id="tb-all" onclick="filt('all')">All</div>
+                <div class="tab" id="tb-critical" onclick="filt('critical')">Critical</div>
+                <div class="tab" id="tb-warning" onclick="filt('warning')">Warning</div>
+              </div>
+            </div>
+            <table class="vtable">
+              <thead><tr><th>Violation</th><th>Regulation</th><th>Jurisdiction</th><th>Severity</th><th>Status</th></tr></thead>
+              <tbody id="vio-body">
+                <tr data-s="critical"><td>Data retention policy breach</td><td>GDPR Art.5</td><td>EU / Germany</td><td><span class="pill pill-red">Critical</span></td><td><span class="pill pill-orange">In progress</span></td></tr>
+                <tr data-s="critical"><td>AML transaction monitoring gap</td><td>FinCEN BSA</td><td>USA / Federal</td><td><span class="pill pill-red">Critical</span></td><td><span class="pill pill-red">Open</span></td></tr>
+                <tr data-s="warning"><td>SOX control documentation incomplete</td><td>SOX §302</td><td>USA / SEC</td><td><span class="pill pill-orange">Warning</span></td><td><span class="pill pill-orange">In progress</span></td></tr>
+                <tr data-s="warning"><td>Outdated employee privacy notice</td><td>UK GDPR</td><td>UK / ICO</td><td><span class="pill pill-orange">Warning</span></td><td><span class="pill pill-green">Resolved</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="card">
+            <div class="card-hd"><div class="card-hd-dot" style="background:#FF9500"></div><div class="card-hd-title">Violation trend (12w)</div></div>
+            <div class="card-bd"><div class="bars-wrap" id="bar-chart"></div></div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-hd"><div class="card-hd-dot" style="background:#00C853"></div><div class="card-hd-title">Recent regulatory changes</div></div>
+            <div class="card-bd">
+              <div class="reg-row"><div class="reg-flag" style="background:#6C63FF">EU</div><div><div class="reg-name">EU AI Act — enforcement update</div><div class="reg-desc">High-risk AI system requirements take effect Aug 2026</div></div></div>
+              <div class="reg-row"><div class="reg-flag" style="background:#FF9500">US</div><div><div class="reg-name">NYDFS Part 500 — cybersecurity amendment</div><div class="reg-desc">Expanded reporting obligations for covered entities</div></div></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-hd"><div class="card-hd-dot" style="background:#6C63FF"></div><div class="card-hd-title">Live activity feed</div></div>
+            <div class="card-bd" id="act-feed">
+              <div class="act-item"><div class="act-ic" style="background:#FF4D6A">!</div><div><div class="act-txt">Critical risk flagged — GDPR data export</div><div class="act-meta">Data team · 8 min ago</div></div></div>
+              <div class="act-item"><div class="act-ic" style="background:#00C853">✓</div><div><div class="act-txt">Violation resolved — UK GDPR privacy notice</div><div class="act-meta">Legal team · 34 min ago</div></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- REGULATIONS -->
+      <div class="view" id="v-regulations">
+        <div class="card">
+          <div class="card-hd"><div class="card-hd-dot" style="background:#6C63FF"></div><div class="card-hd-title">All tracked regulations</div></div>
+          <table class="vtable">
+            <thead><tr><th>Regulation</th><th>Jurisdiction</th><th>Industry</th><th>Status</th></tr></thead>
+            <tbody id="reg-body">
+              <tr><td>EU AI Act</td><td>European Union</td><td>Technology</td><td><span class="pill pill-red">Non-compliant</span></td></tr>
+              <tr><td>GDPR</td><td>EU / EEA</td><td>All</td><td><span class="pill pill-orange">Partial</span></td></tr>
+              <tr><td>NYDFS Part 500</td><td>USA / New York</td><td>Finance</td><td><span class="pill pill-orange">Partial</span></td></tr>
+              <tr><td>HIPAA</td><td>USA / Federal</td><td>Healthcare</td><td><span class="pill pill-green">Compliant</span></td></tr>
+              <tr><td>MAS PDPA 2026</td><td>Singapore</td><td>All</td><td><span class="pill pill-red">Action needed</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- VIOLATIONS -->
+      <div class="view" id="v-violations">
+        <div class="card">
+          <div class="card-hd"><div class="card-hd-dot" style="background:#FF4D6A"></div><div class="card-hd-title">Violations</div></div>
+          <table class="vtable">
+            <thead><tr><th>ID</th><th>Violation Name</th><th>Severity</th><th>Status</th><th>Region</th></tr></thead>
+            <tbody id="violations-body">
+              <tr><td>V-1001</td><td>Data Privacy Breach</td><td><span class="pill pill-red">High</span></td><td><span class="pill pill-red">Open</span></td><td>EU</td></tr>
+              <tr><td>V-1002</td><td>AML Reporting Delay</td><td><span class="pill pill-orange">Medium</span></td><td><span class="pill pill-orange">In Review</span></td><td>Singapore</td></tr>
+              <tr><td>V-1003</td><td>Cybersecurity Policy Gap</td><td><span class="pill pill-red">Critical</span></td><td><span class="pill pill-red">Escalated</span></td><td>United States</td></tr>
+              <tr><td>V-1004</td><td>KYC Document Missing</td><td><span class="pill pill-blue">Low</span></td><td><span class="pill pill-green">Resolved</span></td><td>India</td></tr>
+              <tr><td>V-1005</td><td>SOX Compliance Mismatch</td><td><span class="pill pill-red">High</span></td><td><span class="pill pill-red">Open</span></td><td>UK</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- RISK -->
+      <div class="view" id="v-risk">
+        <div class="card">
+          <div class="card-hd"><div class="card-hd-dot" style="background:#FF4D6A"></div><div class="card-hd-title">Risk analysis</div></div>
+          <div class="card-bd">
+            <p>Composite Risk Score: <strong>64 / 100</strong></p>
+            <p>Critical risks: 4</p>
+            <p>High risks: 8</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- REPORTS -->
+      <div class="view" id="v-reports">
+        <div class="card">
+          <div class="card-hd"><div class="card-hd-dot" style="background:#6C63FF"></div><div class="card-hd-title">Report library</div></div>
+          <table class="vtable">
+            <thead><tr><th>Report name</th><th>Type</th><th>Jurisdiction</th><th>Status</th></tr></thead>
+            <tbody id="rep-body">
+              <tr><td>Q1 2026 GDPR Compliance Summary</td><td>Quarterly</td><td>EU / EEA</td><td><span class="pill pill-green">Complete</span></td></tr>
+              <tr><td>AML Risk Assessment — March 2026</td><td>Risk</td><td>USA / Federal</td><td><span class="pill pill-orange">Under review</span></td></tr>
+              <tr><td>EU AI Act Readiness Assessment</td><td>Gap analysis</td><td>EU</td><td><span class="pill pill-red">Action needed</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- JURISDICTIONS -->
+      <div class="view" id="v-jurisdictions">
+        <div class="jur-grid" id="jur-grid">
+          <div class="jur-card"><div class="jur-top"><div class="jur-name">European Union</div><span class="pill pill-red">3 violations</span></div><div class="jur-regs">GDPR · EU AI Act · DORA · NIS2</div><div class="jur-bar-track"><div class="jur-bar-fill" style="width:65%;background:#FF4D6A"></div></div></div>
+          <div class="jur-card"><div class="jur-top"><div class="jur-name">United States</div><span class="pill pill-orange">2 violations</span></div><div class="jur-regs">SOX · HIPAA · FinCEN BSA</div><div class="jur-bar-track"><div class="jur-bar-fill" style="width:50%;background:#FF9500"></div></div></div>
+          <div class="jur-card"><div class="jur-top"><div class="jur-name">Singapore</div><span class="pill pill-red">1 violation</span></div><div class="jur-regs">PDPA · MAS TRM</div><div class="jur-bar-track"><div class="jur-bar-fill" style="width:45%;background:#FF4D6A"></div></div></div>
+          <div class="jur-card"><div class="jur-top"><div class="jur-name">India</div><span class="pill pill-blue">Monitoring</span></div><div class="jur-regs">DPDPA 2023 · RBI guidelines</div><div class="jur-bar-track"><div class="jur-bar-fill" style="width:55%;background:#6C63FF"></div></div></div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<script>
+const pgTitles = {
+  dashboard:'Compliance overview',
+  regulations:'Regulations tracker',
+  violations:'Violations & remediation',
+  risk:'Risk analysis',
+  reports:'Automated reports',
+  jurisdictions:'Jurisdiction monitor'
+};
+
+const violationsData = [
+  {id:'V-1001', name:'Data Privacy Breach', severity:'High', status:'Open', region:'EU'},
+  {id:'V-1002', name:'AML Reporting Delay', severity:'Medium', status:'In Review', region:'Singapore'},
+  {id:'V-1003', name:'Cybersecurity Policy Gap', severity:'Critical', status:'Escalated', region:'United States'},
+  {id:'V-1004', name:'KYC Document Missing', severity:'Low', status:'Resolved', region:'India'},
+  {id:'V-1005', name:'SOX Compliance Mismatch', severity:'High', status:'Open', region:'UK'}
+];
+
+function gotoView(v, el){
+  document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));
+  document.getElementById('v-'+v).classList.add('active');
+  document.querySelectorAll('.sb-item').forEach(x=>x.classList.remove('active'));
+  if(el) el.classList.add('active');
+  document.getElementById('pg-title').textContent = pgTitles[v]||'';
+}
+
+function gotoViewBtn(v){
+  document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));
+  document.getElementById('v-'+v).classList.add('active');
+  document.querySelectorAll('.sb-item').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.sb-item').forEach(item=>{
+    if(item.textContent.toLowerCase().includes(v)) item.classList.add('active');
+  });
+  document.getElementById('pg-title').textContent = pgTitles[v]||'';
+}
+
+function filt(s){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('tb-'+s)?.classList.add('active');
+  document.querySelectorAll('#vio-body tr').forEach(r=>{
+    r.style.display=(s==='all'||r.dataset.s===s)?'':'none';
+  });
+}
+
+function doScan(){
+  addAct('Compliance scan completed — 18 jurisdictions checked','System','just now','#00C853');
+  alert("Scan completed successfully!");
+}
+
+function doReport(){
+  addAct('New report queued — Q2 2026 Multi-Jurisdiction','Report engine','just now','#6C63FF');
+  alert("Report generated successfully!");
+}
+
+function addAct(txt,src,time,col){
+  const feed=document.getElementById('act-feed');
+  if(!feed)return;
+  const d=document.createElement('div');
+  d.className='act-item';
+  d.innerHTML=`<div class="act-ic" style="background:${col};color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700">✓</div><div><div class="act-txt">${txt}</div><div class="act-meta">${src} · ${time}</div></div>`;
+  feed.insertBefore(d,feed.firstChild);
+  if(feed.children.length>6)feed.removeChild(feed.lastChild);
+}
+
+function globalSearch(){
+  const q = document.getElementById("searchInput").value.toLowerCase().trim();
+  const noResults = document.getElementById("noResults");
+
+  if(q === ""){
+    resetSearch();
+    noResults.style.display = "none";
+    return;
+  }
+
+  let found = false;
+
+  const regRows = document.querySelectorAll("#reg-body tr");
+  regRows.forEach(row => {
+    const txt = row.innerText.toLowerCase();
+    if(txt.includes(q)){
+      row.style.display = "";
+      row.style.background = "#FFF8E6";
+      found = true;
+    } else {
+      row.style.display = "none";
+      row.style.background = "";
+    }
+  });
+
+  const vioRows = document.querySelectorAll("#vio-body tr");
+  vioRows.forEach(row => {
+    const txt = row.innerText.toLowerCase();
+    if(txt.includes(q)){
+      row.style.display = "";
+      row.style.background = "#FFF0F3";
+      found = true;
+    } else {
+      row.style.display = "none";
+      row.style.background = "";
+    }
+  });
+
+  const repRows = document.querySelectorAll("#rep-body tr");
+  repRows.forEach(row => {
+    const txt = row.innerText.toLowerCase();
+    if(txt.includes(q)){
+      row.style.display = "";
+      row.style.background = "#EEF0FF";
+      found = true;
+    } else {
+      row.style.display = "none";
+      row.style.background = "";
+    }
+  });
+
+  const jurCards = document.querySelectorAll("#jur-grid .jur-card");
+  jurCards.forEach(card => {
+    const txt = card.innerText.toLowerCase();
+    if(txt.includes(q)){
+      card.style.display = "";
+      card.style.background = "#FFFBEA";
+      card.style.borderColor = "#FF9500";
+      found = true;
+    } else {
+      card.style.display = "none";
+      card.style.background = "#fff";
+      card.style.borderColor = "#EAEBF0";
+    }
+  });
+
+  if(found){
+    noResults.style.display = "none";
+    if([...regRows].some(r => r.style.display !== "none")){
+      gotoViewBtn('regulations');
+    } 
+    else if([...vioRows].some(r => r.style.display !== "none")){
+      gotoViewBtn('violations');
+    } 
+    else if([...repRows].some(r => r.style.display !== "none")){
+      gotoViewBtn('reports');
+    } 
+    else if([...jurCards].some(c => c.style.display !== "none")){
+      gotoViewBtn('jurisdictions');
+    }
+  } else {
+    noResults.style.display = "block";
+  }
+}
+
+function resetSearch(){
+  document.querySelectorAll("#reg-body tr").forEach(row => {
+    row.style.display = "";
+    row.style.background = "";
+  });
+
+  document.querySelectorAll("#vio-body tr").forEach(row => {
+    row.style.display = "";
+    row.style.background = "";
+  });
+
+  document.querySelectorAll("#rep-body tr").forEach(row => {
+    row.style.display = "";
+    row.style.background = "";
+  });
+
+  document.querySelectorAll("#jur-grid .jur-card").forEach(card => {
+    card.style.display = "";
+    card.style.background = "#fff";
+    card.style.borderColor = "#EAEBF0";
+  });
+}
+
+const td=[6,9,7,11,8,14,10,12,15,11,14,12];
+const tm=Math.max(...td);
+const bc=document.getElementById('bar-chart');
+if(bc){
+  const wk=['Jan','','','Feb','','','Mar','','','Apr','',''];
+  td.forEach((v,i)=>{
+    const c=document.createElement('div');
+    c.className='bar-col';
+    const h=Math.round((v/tm)*78);
+    const col=v>12?'#FF4D6A':v>9?'#FF9500':'#6C63FF';
+    c.innerHTML=`<div class="bar-rect" style="height:${h}px;background:${col}"></div><div class="bar-xl">${wk[i]}</div>`;
+    bc.appendChild(c);
+  });
+}
+</script>
+
+</body>
+</html>
